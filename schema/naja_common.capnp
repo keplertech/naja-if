@@ -7,7 +7,7 @@
 # Snapshot manifest revision. Readers must check it before decoding payloads.
 # Increment when an older reader would silently lose new semantics.
 const schemaMajor :UInt32 = 0;
-const schemaMinor :UInt32 = 3;
+const schemaMinor :UInt32 = 4;
 const schemaRevision :UInt32 = 0;
 
 struct DesignReference {
@@ -68,6 +68,14 @@ struct SourceReference {
   representation @3 : Text;
 }
 
+# The source statement an object was built from: its kind (for example
+# "continuous_assignment") and its whole span. Every object built from one
+# statement carries the same reference; an empty kind means unknown.
+struct SourceStatement {
+  kind      @0 : Text;
+  reference @1 : SourceReference;
+}
+
 # One arbitrary extra key/value info.
 struct RTLInfo {
   name  @0 : Text;
@@ -86,4 +94,6 @@ struct RTLInfos {
   declaration @3 : SourceReference;
   # Ordered, exact-deduplicated upstream origins; qualifiers may be unknown.
   origins     @4 : List(SourceReference);
+  # The statement the object was built from; a null pointer when unknown.
+  statement   @5 : SourceStatement;
 }

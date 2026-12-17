@@ -10,7 +10,7 @@ Naja-if is a Cap'n Proto based Interchange format for EDA data serialization and
 ## Source metadata and snapshot revision
 
 `schema/naja_common.capnp` owns the snapshot revision constants (currently
-0.3.0). Snapshot readers must validate this revision before decoding payloads.
+0.4.0). Snapshot readers must validate this revision before decoding payloads.
 The schema is still unstable. Reordering field ordinals is allowed only with a
 new snapshot revision; readers must reject unsupported revisions.
 
@@ -23,6 +23,12 @@ filenames never determine language or representation. Ranges use opaque paths,
 precedence over the original 16-bit `sourceLoc` when present. Sparse metadata
 records also cover bus-term bits and instance terminals. Source text and ASTs
 are not required.
+
+`statement` names the source statement an object was built from, such as a
+continuous assignment: a `kind` string (empty means unknown) and a
+`SourceReference` spanning the whole statement. Every object built from one
+statement carries the same reference, so a reader can gather a statement's
+objects within a design without any other identifier.
 
 The 0.3.0 revision prevents older readers from silently discarding attributes,
 in addition to the source roles and wide columns introduced in 0.2.0. Naja
@@ -47,6 +53,10 @@ bits. Preserve duplicate names and list order; an absent or empty list means no
 attributes. Bus-term `bitInfos` and instance `termInfos` are sparse records which
 may contain attributes without any `rtlInfos`. Attributes on a bus and those on
 an individual bit are independent. Existing PNL records are unchanged.
+
+Revision 0.4.0 adds `RTLInfos.statement`. Its layout is otherwise that of
+0.3.0, but an older reader would silently drop the statement, so the revision
+changes.
 
 Revision 0.3.0 groups attributes immediately after object identity fields, before
 structural data and source metadata. This reorders existing SNL field ordinals
@@ -139,7 +149,7 @@ separate development mode or registry requirement.
 
 BCR publication distributes an immutable snapshot; it is independent of source
 builds and can lag `main`. Schema changes and source/package builds must not wait
-for a BCR release. The snapshot schema revision (currently 0.3.0) and the Bazel
+for a BCR release. The snapshot schema revision (currently 0.4.0) and the Bazel
 module release version describe different things.
 
 Follow the [BCR contribution guide](https://github.com/bazelbuild/bazel-central-registry/blob/main/docs/README.md)
