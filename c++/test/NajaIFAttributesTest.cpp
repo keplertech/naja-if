@@ -167,6 +167,6 @@ TEST(NajaIFAttributesTest, defaultValueAndRevision) {
     EXPECT_EQ(0u, attribute.getName().size());
   });
   EXPECT_EQ(0u, SCHEMA_MAJOR);
-  EXPECT_EQ(3u, SCHEMA_MINOR);
+  EXPECT_EQ(4u, SCHEMA_MINOR);
   EXPECT_EQ(0u, SCHEMA_REVISION);
 }

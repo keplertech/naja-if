@@ -106,6 +106,12 @@ void setRTLInfos(Builder builder) {
   origins[0].initRange().setFile("C:/rtl/top.sv");
   origins[0].setProvider("yosys");
   origins[1].initRange().setColumn(UINT32_MAX);
+  auto statement = rtlInfos.initStatement();
+  statement.setKind("continuous_assignment");
+  statement.initReference().initRange().setFile("rtl/top.sv");
+  statement.getReference().getRange().setLine(4);
+  statement.getReference().getRange().setEndLine(5);
+  statement.getReference().setLanguage("systemverilog");
   auto infos = rtlInfos.initInfos(2);
   infos[0].setName("key0");
   infos[0].setValue("value0");
@@ -126,7 +132,7 @@ void checkRTLInfos(Reader reader) {
   EXPECT_EQ(3, sourceLoc.getColumn());
   EXPECT_EQ(7, sourceLoc.getEndColumn());
   EXPECT_EQ(0u, SCHEMA_MAJOR);
-  EXPECT_EQ(3u, SCHEMA_MINOR);
+  EXPECT_EQ(4u, SCHEMA_MINOR);
   EXPECT_EQ(0u, SCHEMA_REVISION);
   ASSERT_TRUE(rtlInfos.hasSourceLoc32());
   EXPECT_EQ(70000u, rtlInfos.getSourceLoc32().getColumn());
@@ -141,6 +147,12 @@ void checkRTLInfos(Reader reader) {
   EXPECT_EQ(std::string("yosys"), rtlInfos.getOrigins()[0].getProvider());
   EXPECT_EQ(0u, rtlInfos.getOrigins()[0].getLanguage().size());
   EXPECT_EQ(UINT32_MAX, rtlInfos.getOrigins()[1].getRange().getColumn());
+  ASSERT_TRUE(rtlInfos.hasStatement());
+  EXPECT_EQ(std::string("continuous_assignment"), rtlInfos.getStatement().getKind());
+  EXPECT_EQ(std::string("rtl/top.sv"), rtlInfos.getStatement().getReference().getRange().getFile());
+  EXPECT_EQ(4u, rtlInfos.getStatement().getReference().getRange().getLine());
+  EXPECT_EQ(5u, rtlInfos.getStatement().getReference().getRange().getEndLine());
+  EXPECT_EQ(std::string("systemverilog"), rtlInfos.getStatement().getReference().getLanguage());
   auto infos = rtlInfos.getInfos();
   ASSERT_EQ(2, infos.size());
   EXPECT_EQ(std::string("key0"), infos[0].getName());
